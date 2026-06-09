@@ -1,5 +1,5 @@
 import emailjs from '@emailjs/browser';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChangeEvent, CSSProperties, FormEvent, lazy, ReactNode, Suspense, useEffect, useState } from 'react';
 import { SectionHeading } from './components/SectionHeading';
 
@@ -918,24 +918,12 @@ function ContactForm({ copy }: { copy: FormCopy }) {
 }
 
 function App() {
-  const [locale, setLocale] = useState<Locale>('en');
-  const [isScrolled, setIsScrolled] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const [locale, setLocale] = useState<Locale>('pl');
   const content = siteContent[locale];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 80);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-night font-body text-white">
@@ -945,32 +933,43 @@ function App() {
       <div className="pointer-events-none fixed inset-0 z-[2] bg-[radial-gradient(circle_at_top,rgba(114,107,255,0.18),transparent_35%),linear-gradient(to_bottom,rgba(4,3,15,0.2),rgba(4,3,15,0.9))]" />
       <div className="pointer-events-none fixed inset-0 z-[2] bg-grid bg-[size:72px_72px] opacity-[0.06]" />
 
-      <div className={`relative z-[300] mx-auto w-full max-w-7xl px-6 pt-8 md:px-10 md:pt-12 ${isScrolled ? 'h-[96px]' : ''}`}>
-        <header
-          className={`pointer-events-auto transition-[padding,background-color,border-color,box-shadow,transform] duration-500 ease-out ${
-            isScrolled
-              ? 'fixed left-1/2 top-4 z-[999] w-[calc(100%-3rem)] max-w-7xl -translate-x-1/2 rounded-[2rem] border border-white/10 bg-black/60 px-5 py-2 shadow-[0_16px_45px_rgba(0,0,0,0.28)] backdrop-blur-md md:w-[calc(100%-5rem)]'
-              : 'relative z-20 rounded-[2rem] border border-transparent bg-transparent px-5 py-4'
-          }`}
-        >
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="relative z-[300] mx-auto w-full max-w-7xl px-4 pt-4 xl:fixed xl:left-1/2 xl:top-4 xl:z-[999] xl:-translate-x-1/2 xl:px-8 xl:pt-0">
+        <header className="pointer-events-auto rounded-[1.5rem] border border-white/10 bg-black/60 px-4 py-3 shadow-[0_16px_45px_rgba(0,0,0,0.28)] backdrop-blur-md md:rounded-[2rem] md:px-5">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
-              <p className="font-display text-lg font-bold tracking-[0.2em] text-white">PRYTDAN STUDIO</p>
-              <nav className="flex flex-wrap items-center gap-5 text-sm text-slate-300">
-                <a href="#services" className="transition hover:text-white">{content.nav.services}</a>
-                <a href="#process" className="transition hover:text-white">{content.nav.process}</a>
-                <a href="#projects" className="transition hover:text-white">{content.nav.projects}</a>
-                <a href="#pricing" className="transition hover:text-white">{content.nav.pricing}</a>
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-display text-base font-bold tracking-[0.18em] text-white sm:text-lg">PRYTDAN STUDIO</p>
+                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] uppercase tracking-[0.24em] text-slate-400/80 lg:hidden">
+                  <button type="button" onClick={() => setLocale('pl')} className={locale === 'pl' ? 'text-white' : 'text-slate-500'}>
+                    PL
+                  </button>
+                  <span className="text-slate-500">|</span>
+                  <button type="button" onClick={() => setLocale('en')} className={locale === 'en' ? 'text-white' : 'text-slate-500'}>
+                    EN
+                  </button>
+                </div>
+              </div>
+              <nav className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-slate-300 sm:gap-x-5">
+                <a href="#services" className="shrink-0 transition hover:text-white">{content.nav.services}</a>
+                <a href="#process" className="shrink-0 transition hover:text-white">{content.nav.process}</a>
+                <a href="#projects" className="shrink-0 transition hover:text-white">{content.nav.projects}</a>
+                <a href="#pricing" className="shrink-0 transition hover:text-white">{content.nav.pricing}</a>
+                <a
+                  href="#contact"
+                  className="inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-gradient-to-r from-aurora via-cyan-400 to-pulse px-4 py-2 text-xs font-semibold text-slate-950 shadow-neon ring-1 ring-inset ring-white/20 sm:w-auto xl:hidden"
+                >
+                  {content.nav.cta}
+                </a>
               </nav>
             </div>
-            <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end">
+            <div className="hidden flex-col gap-3 xl:flex xl:flex-row xl:flex-wrap xl:items-center xl:justify-end">
               <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] uppercase tracking-[0.24em] text-slate-400/80">
-                <button type="button" onClick={() => setLocale('en')} className={locale === 'en' ? 'text-white' : 'text-slate-500'}>
-                  EN
-                </button>
-                <span className="text-slate-500">|</span>
                 <button type="button" onClick={() => setLocale('pl')} className={locale === 'pl' ? 'text-white' : 'text-slate-500'}>
                   PL
+                </button>
+                <span className="text-slate-500">|</span>
+                <button type="button" onClick={() => setLocale('en')} className={locale === 'en' ? 'text-white' : 'text-slate-500'}>
+                  EN
                 </button>
               </div>
               <GlowButton>{content.nav.cta}</GlowButton>
@@ -979,20 +978,20 @@ function App() {
         </header>
       </div>
 
-      <Shell className="min-h-screen pt-8 md:pt-12">
+      <Shell className="min-h-screen pt-8 md:pt-12 xl:pt-32">
 
-        <div className="relative grid items-center gap-14 pb-12 pt-16 md:grid-cols-[1.08fr_0.92fr] md:pt-24">
+        <div className="relative grid items-center gap-14 pb-12 pt-8 xl:grid-cols-[1.08fr_0.92fr] xl:pt-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
             className="relative z-10"
           >
-            <div className="mb-6 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs uppercase tracking-[0.35em] text-aurora/80 backdrop-blur-xl">
+            <div className="mb-6 inline-flex max-w-full rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs uppercase tracking-[0.18em] text-aurora/80 backdrop-blur-xl sm:tracking-[0.3em]">
               {content.hero.eyebrow}
             </div>
             <p className="mb-4 font-display text-base text-white/70 md:text-lg">{content.hero.intro}</p>
-            <h1 className="max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-tight text-white md:text-7xl">
+            <h1 className="max-w-4xl font-display text-4xl font-bold leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-7xl">
               {content.hero.title}
             </h1>
             <p className="mt-8 max-w-2xl text-lg leading-[1.9] text-slate-300 md:text-xl">{content.hero.description}</p>
@@ -1016,16 +1015,16 @@ function App() {
             <p className="mt-5 text-sm text-slate-400 md:text-base">
               {content.hero.featuresLine}
             </p>
-            <div className="mt-12 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {content.hero.capabilities.map((label) => (
-                <div key={label} className="rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-                  <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/90">{label}</p>
+                <div key={label} className="flex min-h-[78px] items-center rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
+                  <p className="text-base font-semibold leading-6 text-white/90">{label}</p>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          <motion.div style={{ y: heroY }} className="relative mx-auto w-full max-w-xl">
+          <motion.div className="relative mx-auto w-full max-w-xl">
             <div className="absolute inset-10 rounded-full bg-[radial-gradient(circle,rgba(114,107,255,0.24),transparent_55%)] blur-3xl" />
             <div className="absolute left-10 top-12 h-28 w-28 animate-pulseGlow rounded-full bg-[radial-gradient(circle,rgba(120,247,255,0.18),transparent_65%)] blur-2xl" />
             <motion.div
@@ -1038,28 +1037,28 @@ function App() {
                 <img
                   src={founderPhoto}
                   alt="Portrait representing Prytdan Studio founder"
-                  className="h-[560px] w-full object-cover object-center"
+                  className="h-[520px] w-full object-cover object-center sm:h-[620px] xl:h-[560px]"
                 />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(120,247,255,0.18),transparent_30%),linear-gradient(180deg,rgba(6,5,16,0) 22%,rgba(6,5,16,0.18) 58%,rgba(6,5,16,0.82) 100%)]" />
                 <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050410]/70 to-transparent" />
               </div>
-              <div className="absolute left-6 top-6 rounded-full border border-white/10 bg-slate-950/55 px-4 py-2 text-xs uppercase tracking-[0.3em] text-aurora/80 backdrop-blur-2xl">
+              <div className="absolute left-5 top-5 max-w-[70%] rounded-full border border-white/10 bg-slate-950/55 px-3 py-2 text-[11px] uppercase tracking-[0.18em] text-aurora/80 backdrop-blur-2xl sm:left-6 sm:top-6 sm:px-4 sm:text-xs sm:tracking-[0.3em]">
                 Prytdan Studio
               </div>
-              <div className="absolute right-6 top-6 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-white/80 backdrop-blur-2xl">
+              <div className="absolute right-5 top-5 max-w-[45%] rounded-full border border-white/10 bg-white/10 px-3 py-2 text-[11px] uppercase tracking-[0.18em] text-white/80 backdrop-blur-2xl sm:right-6 sm:top-6 sm:px-4 sm:text-xs sm:tracking-[0.3em]">
                 {content.hero.portrait.role}
               </div>
-              <div className="absolute inset-x-6 bottom-6 rounded-[1.6rem] border border-white/10 bg-slate-950/54 p-5 backdrop-blur-2xl">
-                <div className="mb-4 flex items-center justify-between gap-4">
+              <div className="absolute inset-x-5 bottom-5 rounded-[1.6rem] border border-white/10 bg-slate-950/54 p-4 backdrop-blur-2xl sm:inset-x-6 sm:bottom-6 sm:p-5">
+                <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
                   <div>
-                    <p className="text-sm uppercase tracking-[0.3em] text-aurora/75">{content.hero.portrait.studio}</p>
-                    <p className="mt-2 text-2xl font-semibold text-white">{content.hero.portrait.categories}</p>
+                    <p className="text-xs uppercase tracking-[0.18em] text-aurora/75 sm:text-sm sm:tracking-[0.3em]">{content.hero.portrait.studio}</p>
+                    <p className="mt-2 text-2xl font-semibold leading-snug text-white sm:text-3xl xl:text-2xl">{content.hero.portrait.categories}</p>
                   </div>
-                  <div className="rounded-full border border-aurora/30 bg-aurora/10 px-3 py-1 text-sm text-aurora">{content.hero.portrait.status}</div>
+                  <div className="w-fit rounded-full border border-aurora/30 bg-aurora/10 px-3 py-1 text-sm leading-5 text-aurora">{content.hero.portrait.status}</div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {content.hero.portrait.cards.map((item) => (
-                    <div key={item} className="rounded-2xl border border-white/10 bg-white/5 px-3 py-4 text-center text-sm text-slate-200">
+                    <div key={item} className="flex min-h-[70px] items-center justify-center rounded-2xl border border-white/10 bg-white/5 px-3 py-4 text-center text-sm leading-5 text-slate-200 sm:text-base">
                       {item}
                     </div>
                   ))}
@@ -1070,9 +1069,9 @@ function App() {
             <motion.div
               animate={{ y: [0, 16, 0], x: [0, -10, 0] }}
               transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -right-16 top-20 hidden rounded-[1.6rem] border border-white/8 bg-white/[0.06] p-3.5 shadow-[0_14px_36px_rgba(8,11,28,0.22)] backdrop-blur-xl md:block"
+              className="absolute -right-10 top-24 hidden max-w-[17rem] rounded-[1.6rem] border border-white/8 bg-white/[0.06] p-3.5 shadow-[0_14px_36px_rgba(8,11,28,0.22)] backdrop-blur-xl xl:block"
             >
-              <p className="text-[11px] uppercase tracking-[0.28em] text-cyan-300/60">{content.hero.portrait.floatingRightEyebrow}</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-cyan-300/60">{content.hero.portrait.floatingRightEyebrow}</p>
               <p className="mt-2 text-base font-semibold text-white/90">{content.hero.portrait.floatingRightTitle}</p>
               <p className="mt-1 text-sm text-slate-400">{content.hero.portrait.floatingRightCopy}</p>
             </motion.div>
@@ -1080,9 +1079,9 @@ function App() {
             <motion.div
               animate={{ y: [0, -10, 0], x: [0, 6, 0] }}
               transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -left-16 top-64 hidden rounded-[1.6rem] border border-white/8 bg-white/[0.06] p-3.5 shadow-[0_14px_36px_rgba(8,11,28,0.22)] backdrop-blur-xl md:block"
+              className="absolute -left-10 top-64 hidden max-w-[17rem] rounded-[1.6rem] border border-white/8 bg-white/[0.06] p-3.5 shadow-[0_14px_36px_rgba(8,11,28,0.22)] backdrop-blur-xl xl:block"
             >
-              <p className="text-[11px] uppercase tracking-[0.28em] text-cyan-300/60">{content.hero.portrait.floatingLeftEyebrow}</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-cyan-300/60">{content.hero.portrait.floatingLeftEyebrow}</p>
               <p className="mt-2 text-base font-semibold text-white/90">{content.hero.portrait.floatingLeftTitle}</p>
               <p className="mt-1 text-sm text-slate-400">{content.hero.portrait.floatingLeftCopy}</p>
             </motion.div>
@@ -1212,16 +1211,15 @@ function App() {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.75, delay: index * 0.1 }}
               whileHover={{ y: -8 }}
-              className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-panel"
+              className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-panel backdrop-blur-xl"
             >
-              <div className="absolute inset-0 z-10 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
               <div className="transition duration-700 group-hover:scale-[1.02]">
                 <WebsitePreview title={project.title} url={project.demoUrl} livePreviewLabel={content.projects.livePreview} />
               </div>
-              <div className="absolute inset-x-0 bottom-0 z-20 p-6">
-                <p className="text-sm uppercase tracking-[0.3em] text-aurora/80">{project.label}</p>
-                <h3 className="mt-3 text-3xl font-semibold text-white">{project.title}</h3>
-                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-200/90 md:text-base">
+              <div className="relative z-20 border-t border-white/10 bg-slate-950/85 p-6 backdrop-blur-xl md:p-7">
+                <p className="text-xs uppercase tracking-[0.24em] text-aurora/80 sm:text-sm">{project.label}</p>
+                <h3 className="mt-3 text-2xl font-semibold text-white md:text-3xl">{project.title}</h3>
+                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-200 md:text-base">
                   {project.description}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -1452,6 +1450,12 @@ function App() {
           </div>
         </div>
       </footer>
+      <a
+        href="#contact"
+        className="fixed inset-x-4 bottom-4 z-[999] inline-flex items-center justify-center rounded-full bg-gradient-to-r from-aurora via-cyan-400 to-pulse px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_14px_38px_rgba(0,0,0,0.38)] ring-1 ring-inset ring-white/20 xl:hidden"
+      >
+        {content.nav.cta}
+      </a>
     </div>
   );
 }
